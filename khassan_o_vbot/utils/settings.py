@@ -1,38 +1,30 @@
-from typing import Set
-
-from pydantic import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class TelegramClientCredentials(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="TELEGRAM_CLIENT_")
+
     session: str
     api_id: int
     api_hash: str
 
-    class Config:
-        env_prefix = "TELEGRAM_CLIENT_"
-        case_sensitive = False
-
 
 class TelegramBotCredentials(BaseSettings):
-    token: str
+    model_config = SettingsConfigDict(env_prefix="TELEGRAM_BOT_")
 
-    class Config:
-        env_prefix = "TELEGRAM_BOT_"
+    token: str
 
 
 class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="TELEGRAM_")
+
     me: int
     aggregation_channel: int
-    aggregated_chats: Set[str]
+    aggregated_chats: set[str]
     tgclient_creds: TelegramClientCredentials
     tgbot_creds: TelegramBotCredentials
-
-    class Config:
-        env_prefix = "TELEGRAM_"
-        case_sensitive = False
 
 
 settings = Settings(
     tgclient_creds=TelegramClientCredentials(), tgbot_creds=TelegramBotCredentials()
 )
-print(settings)
