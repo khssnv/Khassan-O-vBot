@@ -1,4 +1,4 @@
-FROM python:3.8-slim-buster as production
+FROM python:3.15.2-slim-trixie as production
 LABEL maintainer="Alisher A. Khassanov <a.khssnv@gmail.com>" \
       description="Khassan-O-vBot" \
       org.opencontainers.image.source="https://github.com/khssnv/Khassan-O-vBot"
