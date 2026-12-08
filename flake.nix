@@ -8,10 +8,7 @@
     in
     {
       devShells.${system}.default = pkgs.mkShell {
-        packages = [
-          pkgs.python315
-          pkgs.poetry
-        ];
+        packages = [ pkgs.python315 ];
       };
     };
 }

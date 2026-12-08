@@ -8,14 +8,10 @@ ARG APP_PATH=/github.com/khssnv/Khassan-O-vBot/
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONPATH="${APP_PATH}"
-ENV POETRY_VERSION=2.5.2
-
-RUN pip install "poetry==$POETRY_VERSION"
 
 WORKDIR $APP_PATH
-COPY poetry.lock pyproject.toml $APP_PATH
-RUN poetry config virtualenvs.create false \
-  && poetry install --only main --no-root --no-interaction --no-ansi
+COPY requirements.txt ./
+RUN python -m pip install --no-cache-dir -r requirements.txt
 
 COPY . $APP_PATH
 
