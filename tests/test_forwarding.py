@@ -38,10 +38,10 @@ class OfflineTelegramClient(TelegramClient):
             for channel_id in channel_ids
         ])
 
-    async def __aenter__(self):
+    async def start(self):
         return self
 
-    async def __aexit__(self, *exc):
+    async def disconnect(self):
         pass
 
     async def run_until_disconnected(self):

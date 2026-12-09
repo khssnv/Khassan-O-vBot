@@ -2,7 +2,6 @@ import os
 import subprocess
 import sys
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 from pydantic import ValidationError
@@ -321,14 +320,15 @@ def test_startup_passes_settings_and_credentials_to_workers(
 ):
     started = {}
 
-    def fake_process(*, target, args):
-        return SimpleNamespace(
-            start=lambda: started.update({target: args}),
-            join=lambda: None,
-        )
+    async def run_client(settings, credentials):
+        started["client"] = settings, credentials
+
+    async def run_bot(me, credentials, *, shutdown):
+        started["bot"] = me, credentials
 
     with monkeypatch.context() as patch:
-        patch.setattr(app.multiprocessing, "Process", fake_process)
+        patch.setattr(client, "forward_channel_posts", run_client)
+        patch.setattr(bot, "serve", run_bot)
         patch.setattr(
             os,
             "environ",
@@ -340,12 +340,12 @@ def test_startup_passes_settings_and_credentials_to_workers(
         )
         assert app.main() == 0
 
-    assert set(started) == {client.run, bot.run}
-    settings, client_credentials = started[client.run]
+    assert set(started) == {"client", "bot"}
+    settings, client_credentials = started["client"]
     assert settings.telegram_client.api_id == 12345
     assert settings.channel_forwarding == ROUTES
     assert client_credentials.session == "test-session"
     assert client_credentials.api_hash == "test-hash"
-    me, bot_credentials = started[bot.run]
+    me, bot_credentials = started["bot"]
     assert me == 123456789
     assert bot_credentials.token == "test-token"

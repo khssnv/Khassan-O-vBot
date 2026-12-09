@@ -86,10 +86,9 @@ async def forward_channel_posts(
                         topic,
                     )
 
-    async with client:
+    try:
+        # TODO: Fix blocking interactive login in the shared event loop.
+        await client.start()
         await client.run_until_disconnected()
-
-
-def run(settings: Settings, credentials: TelegramClientCredentials):
-    logging.basicConfig(level=logging.INFO)
-    asyncio.run(forward_channel_posts(settings, credentials))
+    finally:
+        await client.disconnect()

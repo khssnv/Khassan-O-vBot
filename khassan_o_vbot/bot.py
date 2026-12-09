@@ -5,6 +5,7 @@ from aiogram import Bot, Dispatcher, types
 from aiogram.filters import Command
 
 from khassan_o_vbot.settings import TelegramBotCredentials
+from khassan_o_vbot.shutdown import run_until_shutdown
 
 
 def create_dispatcher(me: int) -> Dispatcher:
@@ -34,15 +35,18 @@ def create_dispatcher(me: int) -> Dispatcher:
     return dp
 
 
-async def serve(me: int, credentials: TelegramBotCredentials):
+async def serve(
+    me: int, credentials: TelegramBotCredentials, *, shutdown: asyncio.Event
+):
     logging.info("Starting telegram bot")
     dp = create_dispatcher(me)
 
     async with Bot(token=credentials.token) as bot:
-        await bot.delete_webhook(drop_pending_updates=True)
-        await dp.start_polling(bot, close_bot_session=False)
-
-
-def run(me: int, credentials: TelegramBotCredentials):
-    logging.basicConfig(level=logging.INFO)
-    asyncio.run(serve(me, credentials))
+        await run_until_shutdown(
+            bot.delete_webhook(drop_pending_updates=True), shutdown
+        )
+        await run_until_shutdown(
+            dp.start_polling(bot, close_bot_session=False, handle_signals=False),
+            shutdown,
+            stop=dp.stop_polling,
+        )
