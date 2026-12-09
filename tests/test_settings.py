@@ -8,6 +8,7 @@ import pytest
 from pydantic import ValidationError
 
 from khassan_o_vbot import __main__ as app
+from khassan_o_vbot import bot, client
 from khassan_o_vbot.settings import ConfigurationError, Settings, load_settings
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -339,12 +340,12 @@ def test_startup_passes_settings_and_credentials_to_workers(
         )
         assert app.main() == 0
 
-    assert set(started) == {app.telethon_main, app.aiogram_main}
-    settings, client = started[app.telethon_main]
+    assert set(started) == {client.run, bot.run}
+    settings, client_credentials = started[client.run]
     assert settings.telegram_client.api_id == 12345
     assert settings.channel_forwarding == ROUTES
-    assert client.session == "test-session"
-    assert client.api_hash == "test-hash"
-    me, bot = started[app.aiogram_main]
+    assert client_credentials.session == "test-session"
+    assert client_credentials.api_hash == "test-hash"
+    me, bot_credentials = started[bot.run]
     assert me == 123456789
-    assert bot.token == "test-token"
+    assert bot_credentials.token == "test-token"

@@ -2,7 +2,7 @@ import pytest
 from aiogram.methods import SendMessage
 from aiogram.types import PhotoSize
 
-from khassan_o_vbot.__main__ import create_dispatcher
+from khassan_o_vbot.bot import create_dispatcher
 
 pytestmark = pytest.mark.asyncio
 
@@ -16,7 +16,7 @@ def bot_dispatcher(bot_blueprint):
     ("text", "handler"),
     [
         pytest.param("/me", "me_cmd", id="command"),
-        pytest.param("hello", "handler", id="plain-text"),
+        pytest.param("hello", "echo_handler", id="plain-text"),
     ],
 )
 async def test_bot_echoes_text(bot_env, bot_user, bot_chat, text, handler):

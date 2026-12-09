@@ -5,7 +5,7 @@ import pytest
 from telethon import TelegramClient, errors, utils
 from telethon.tl import functions, types
 
-from khassan_o_vbot import __main__ as app
+from khassan_o_vbot import client
 from khassan_o_vbot.settings import (
     Settings,
     TelegramClientCredentials,
@@ -75,7 +75,7 @@ class OfflineTelegramClient(TelegramClient):
         return result
 
 
-def publication(channel, message_id, *, grouped_id=None, outgoing=False):
+def new_channel_message_update(channel, message_id, *, grouped_id=None, outgoing=False):
     channel_id, peer_type = utils.resolve_id(channel)
     return types.UpdateNewChannelMessage(
         message=types.Message(
@@ -105,14 +105,16 @@ def forward(monkeypatch):
         credentials = TelegramClientCredentials.model_construct(
             session="test-session", api_hash="test-hash"
         )
-        client = OfflineTelegramClient(
+        offline_client = OfflineTelegramClient(
             updates, unavailable, cached_destinations, dialogs
         )
-        monkeypatch.setattr(app, "TelegramClient", lambda *args, **kwargs: client)
+        monkeypatch.setattr(
+            client, "TelegramClient", lambda *args, **kwargs: offline_client
+        )
 
-        await app.run_telethon(settings, credentials)
+        await client.forward_channel_posts(settings, credentials)
 
-        return client
+        return offline_client
 
     return run
 
@@ -141,9 +143,9 @@ async def test_two_sources_with_shared_destination(
             DESTINATION_D: [SOURCE_A, SOURCE_B],
         }),
         [
-            publication(SOURCE_A, 10),
-            publication(SOURCE_B, 20),
-            publication(UNROUTED_SOURCE, 30),
+            new_channel_message_update(SOURCE_A, 10),
+            new_channel_message_update(SOURCE_B, 20),
+            new_channel_message_update(UNROUTED_SOURCE, 30),
         ],
         cached_destinations=cached_destinations,
         dialogs=dialogs,
@@ -161,7 +163,10 @@ async def test_unresolved_destination_does_not_stop_other_routes(forward, caplog
     with caplog.at_level(logging.ERROR):
         client = await forward(
             forwarding_settings({DESTINATION_C: [SOURCE_A], DESTINATION_D: [SOURCE_A]}),
-            [publication(SOURCE_A, 10), publication(SOURCE_A, 11)],
+            [
+                new_channel_message_update(SOURCE_A, 10),
+                new_channel_message_update(SOURCE_A, 11),
+            ],
             cached_destinations=(),
             dialogs=(DESTINATION_D,),
         )
@@ -183,7 +188,10 @@ async def test_single_updates_are_routed_to_separate_topics_in_one_supergroup(fo
         forwarding_settings({
             DESTINATION_D: {1: [SOURCE_A], 42: [SOURCE_A, SOURCE_B], 43: [SOURCE_B]},
         }),
-        [publication(SOURCE_A, 10), publication(SOURCE_B, 20)],
+        [
+            new_channel_message_update(SOURCE_A, 10),
+            new_channel_message_update(SOURCE_B, 20),
+        ],
     )
 
     assert client.requests == [
@@ -200,10 +208,10 @@ async def test_album_items_are_forwarded_individually(forward):
             {DESTINATION_C: [SOURCE_A], DESTINATION_D: {42: [SOURCE_A, SOURCE_B]}}
         ),
         [
-            publication(SOURCE_A, 12, grouped_id=100),
-            publication(SOURCE_B, 20, grouped_id=100),
-            publication(SOURCE_A, 11, grouped_id=100, outgoing=True),
-            publication(SOURCE_A, 10, grouped_id=100),
+            new_channel_message_update(SOURCE_A, 12, grouped_id=100),
+            new_channel_message_update(SOURCE_B, 20, grouped_id=100),
+            new_channel_message_update(SOURCE_A, 11, grouped_id=100, outgoing=True),
+            new_channel_message_update(SOURCE_A, 10, grouped_id=100),
         ],
     )
 
@@ -220,7 +228,7 @@ async def test_failure_in_one_destination_does_not_stop_forwarding(forward, capl
     with caplog.at_level(logging.ERROR):
         client = await forward(
             forwarding_settings({DESTINATION_D: {42: [SOURCE_A], 43: [SOURCE_A]}}),
-            [publication(SOURCE_A, 10)],
+            [new_channel_message_update(SOURCE_A, 10)],
             unavailable={(DESTINATION_D, 42)},
         )
 
@@ -253,9 +261,9 @@ channel_forwarding:
     client = await forward(
         load_settings(),
         [
-            publication(SOURCE_A, 10),
-            publication(SOURCE_B, 20),
-            publication(SOURCE_B, 21, outgoing=True),
+            new_channel_message_update(SOURCE_A, 10),
+            new_channel_message_update(SOURCE_B, 20),
+            new_channel_message_update(SOURCE_B, 21, outgoing=True),
         ],
     )
 
