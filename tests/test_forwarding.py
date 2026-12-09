@@ -6,7 +6,7 @@ from telethon import TelegramClient, errors, utils
 from telethon.tl import functions, types
 
 from khassan_o_vbot import __main__ as app
-from khassan_o_vbot.utils.settings import (
+from khassan_o_vbot.settings import (
     Settings,
     TelegramClientCredentials,
     load_settings,

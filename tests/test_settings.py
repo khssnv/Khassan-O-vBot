@@ -8,7 +8,7 @@ import pytest
 from pydantic import ValidationError
 
 from khassan_o_vbot import __main__ as app
-from khassan_o_vbot.utils.settings import ConfigurationError, Settings, load_settings
+from khassan_o_vbot.settings import ConfigurationError, Settings, load_settings
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CHANNEL_A = -1000000000001

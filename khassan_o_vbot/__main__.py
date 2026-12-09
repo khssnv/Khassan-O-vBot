@@ -8,7 +8,7 @@ from aiogram.filters import Command
 from pydantic import ValidationError
 from telethon import TelegramClient, events
 
-from khassan_o_vbot.utils.settings import (
+from khassan_o_vbot.settings import (
     GENERAL_TOPIC_ID,
     ConfigurationError,
     Settings,
