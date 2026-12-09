@@ -1,0 +1,46 @@
+# Telegram chat ID for bot startup and shutdown messages.
+me: 123456789
+
+telegram_client:
+  # Positive 32-bit Telegram API ID for the Telethon client.
+  api_id: 12345
+
+
+# This section configures message forwarding rules. Each key is a destination
+# chat ID. Sources and destinations use marked numeric channel or supergroup
+# IDs, such as -1001234567890. The marked ID is -(1000000000000 + channel_id).
+#
+# Under a destination, list the source channel IDs to forward into a channel
+# or the General topic of a supergroup. To route by topic, map topic IDs to
+# source lists under the supergroup ID. Topic ID 1 means General.
+# For other topics, use the ID of the service message that created the topic.
+#
+# Each source list must be non-empty. Use channel_forwarding: {} to disable
+# forwarding entirely. The app refuses to start if it detects a forwarding loop,
+# a duplicate key, or a repeated source ID within the same list.
+#
+# Comments next to IDs record channel or topic names and the dates (YYYY-MM-DD)
+# when they were verified, since administrators can rename channels and topics.
+channel_forwarding:
+
+  # Software Engineering Jobs (as of 2026-12-08)
+  -1000000000001:
+    # Python Jobs (as of 2026-12-08)
+    - -1000000000002
+    # Rust Jobs (as of 2026-12-08)
+    - -1000000000003
+
+  # News (as of 2026-12-08)
+  -1000000000004:
+    # General (as of 2026-12-08)
+    1:
+      # FactCheck.kz (as of 2026-12-08)
+      - -1000000000005
+      # FINANCE.kz (as of 2026-12-08)
+      - -1000000000006
+    # Vulnerabilities (as of 2026-12-08)
+    2:
+      # Nextcloud Security Advisories (as of 2026-12-08)
+      - -1000000000007
+      # Proxmox Virtual Environment - Security Advisories (as of 2026-12-08)
+      - -1000000000008

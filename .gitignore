@@ -1,4 +1,5 @@
 .env
+/config.yaml
 .direnv
 .idea/
 tgclient.session

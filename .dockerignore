@@ -15,6 +15,7 @@ README.md
 
 # Environment
 .env*
+config.yaml
 tgclient.session
 
 # Docker

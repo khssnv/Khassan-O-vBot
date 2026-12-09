@@ -6,13 +6,17 @@ services:
       context: .
     volumes:
       - ./tgclient.session/:/tgclient.session
+      - type: bind
+        source: ./config.yaml
+        target: /etc/khassan-o-vbot/config.yaml
+        read_only: true
+        bind:
+          # Fail at mount time if config.yaml is missing to avoid creating a directory.
+          create_host_path: false
     restart: on-failure
     stop_signal: SIGINT
     environment:
-      TELEGRAM_ME:
+      CONFIG_FILE: /etc/khassan-o-vbot/config.yaml
       TELEGRAM_CLIENT_SESSION:
-      TELEGRAM_CLIENT_API_ID:
       TELEGRAM_CLIENT_API_HASH:
-      TELEGRAM_AGGREGATION_CHANNEL:
-      TELEGRAM_AGGREGATED_CHATS:
       TELEGRAM_BOT_TOKEN:

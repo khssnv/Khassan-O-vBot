@@ -7,3 +7,6 @@ enable-unstable-feature = ["string_processing"]
 [tool.isort]
 profile = "black"
 multi_line_output = 3
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
