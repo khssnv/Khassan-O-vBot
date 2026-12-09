@@ -1,11 +1,14 @@
 import asyncio
 import logging
 from collections import defaultdict
+from struct import error as StructError
 
 from telethon import TelegramClient, events
+from telethon.sessions import StringSession
 
 from khassan_o_vbot.settings import (
     GENERAL_TOPIC_ID,
+    ConfigurationError,
     Settings,
     TelegramClientCredentials,
     iter_destinations,
@@ -17,8 +20,19 @@ async def forward_channel_posts(
 ):
     logging.info("Starting telegram client")
 
+    try:
+        session = StringSession(credentials.string_session)
+    except ValueError, StructError:
+        raise ConfigurationError(
+            "TELEGRAM_CLIENT_STRING_SESSION must contain a valid Telethon StringSession"
+        ) from None
+    if session.auth_key is None:
+        raise ConfigurationError(
+            "TELEGRAM_CLIENT_STRING_SESSION has no authorization key"
+        )
+
     client = TelegramClient(
-        credentials.session,
+        session,
         settings.telegram_client.api_id,
         credentials.api_hash,
         proxy=None,
@@ -87,8 +101,9 @@ async def forward_channel_posts(
                     )
 
     try:
-        # TODO: Fix blocking interactive login in the shared event loop.
-        await client.start()
+        await client.connect()
+        if await client.get_me() is None:
+            raise ConfigurationError("TELEGRAM_CLIENT_STRING_SESSION is not authorized")
         await client.run_until_disconnected()
     finally:
         await client.disconnect()

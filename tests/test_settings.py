@@ -8,7 +8,13 @@ from pydantic import ValidationError
 
 from khassan_o_vbot import __main__ as app
 from khassan_o_vbot import bot, client
-from khassan_o_vbot.settings import ConfigurationError, Settings, load_settings
+from khassan_o_vbot.settings import (
+    ConfigurationError,
+    Settings,
+    TelegramBotCredentials,
+    TelegramClientCredentials,
+    load_settings,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CHANNEL_A = -1000000000001
@@ -315,8 +321,9 @@ def test_entry_point_rejects_bad_config_before_connecting(
     assert "Starting telegram" not in result.stderr
 
 
+@pytest.mark.parametrize("from_dotenv", [False, True])
 def test_startup_passes_settings_and_credentials_to_workers(
-    working_config, monkeypatch
+    working_config, monkeypatch, from_dotenv
 ):
     started = {}
 
@@ -329,22 +336,31 @@ def test_startup_passes_settings_and_credentials_to_workers(
     with monkeypatch.context() as patch:
         patch.setattr(client, "forward_channel_posts", run_client)
         patch.setattr(bot, "serve", run_bot)
-        patch.setattr(
-            os,
-            "environ",
-            {
-                "TELEGRAM_CLIENT_SESSION": "test-session",
-                "TELEGRAM_CLIENT_API_HASH": "test-hash",
-                "TELEGRAM_BOT_TOKEN": "test-token",
-            },
-        )
+        environment = {
+            "TELEGRAM_CLIENT_STRING_SESSION": "test-session",
+            "TELEGRAM_CLIENT_API_HASH": "test-hash",
+            "TELEGRAM_BOT_TOKEN": "test-token",
+        }
+        if from_dotenv:
+            dotenv = working_config.with_name(".env.example")
+            dotenv.write_text(
+                "export TELEGRAM_CLIENT_STRING_SESSION=test-session\n"
+                "export TELEGRAM_CLIENT_API_HASH=dotenv-hash\n"
+                "export TELEGRAM_BOT_TOKEN=test-token\n",
+                encoding="utf-8",
+            )
+            for credentials in (TelegramClientCredentials, TelegramBotCredentials):
+                assert credentials.model_config["env_file"] == ".env"
+                patch.setitem(credentials.model_config, "env_file", dotenv)
+            environment = {"TELEGRAM_CLIENT_API_HASH": "test-hash"}
+        patch.setattr(os, "environ", environment)
         assert app.main() == 0
 
     assert set(started) == {"client", "bot"}
     settings, client_credentials = started["client"]
     assert settings.telegram_client.api_id == 12345
     assert settings.channel_forwarding == ROUTES
-    assert client_credentials.session == "test-session"
+    assert client_credentials.string_session == "test-session"
     assert client_credentials.api_hash == "test-hash"
     me, bot_credentials = started["bot"]
     assert me == 123456789

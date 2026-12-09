@@ -111,16 +111,23 @@ def load_settings() -> Settings:
 
 class TelegramClientCredentials(BaseSettings):
     model_config = SettingsConfigDict(
-        env_prefix="TELEGRAM_CLIENT_", hide_input_in_errors=True
+        env_prefix="TELEGRAM_CLIENT_",
+        env_file=".env",
+        dotenv_filtering="only_existing",
+        hide_input_in_errors=True,
     )
 
-    session: str
+    # TODO: Provide a way to generate an authorized Telethon StringSession for .env.
+    string_session: Annotated[str, Field(min_length=1, repr=False)]
     api_hash: str
 
 
 class TelegramBotCredentials(BaseSettings):
     model_config = SettingsConfigDict(
-        env_prefix="TELEGRAM_BOT_", hide_input_in_errors=True
+        env_prefix="TELEGRAM_BOT_",
+        env_file=".env",
+        dotenv_filtering="only_existing",
+        hide_input_in_errors=True,
     )
 
     token: str

@@ -5,7 +5,6 @@ services:
     build:
       context: .
     volumes:
-      - ./tgclient.session/:/tgclient.session
       - type: bind
         source: ./config.yaml
         target: /etc/khassan-o-vbot/config.yaml
@@ -17,6 +16,6 @@ services:
     stop_signal: SIGINT
     environment:
       CONFIG_FILE: /etc/khassan-o-vbot/config.yaml
-      TELEGRAM_CLIENT_SESSION:
+      TELEGRAM_CLIENT_STRING_SESSION:
       TELEGRAM_CLIENT_API_HASH:
       TELEGRAM_BOT_TOKEN:

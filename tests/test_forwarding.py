@@ -3,6 +3,8 @@ from datetime import UTC, datetime
 
 import pytest
 from telethon import TelegramClient, errors, utils
+from telethon.crypto import AuthKey
+from telethon.sessions import StringSession
 from telethon.tl import functions, types
 
 from khassan_o_vbot import client
@@ -22,8 +24,8 @@ UNROUTED_SOURCE = -1000000000009
 
 
 class OfflineTelegramClient(TelegramClient):
-    def __init__(self, updates, unavailable, cached_destinations, dialogs):
-        super().__init__(None, 12345, "test-hash")
+    def __init__(self, session, updates, unavailable, cached_destinations, dialogs):
+        super().__init__(session, 12345, "test-hash")
         self._mb_entity_cache.set_self_user(99, False, 1)
         self.cache_channels((SOURCE_A, SOURCE_B, *cached_destinations))
         self.updates = updates
@@ -38,8 +40,11 @@ class OfflineTelegramClient(TelegramClient):
             for channel_id in channel_ids
         ])
 
-    async def start(self):
-        return self
+    async def connect(self):
+        pass
+
+    async def get_me(self):
+        return types.User(id=99, access_hash=1)
 
     async def disconnect(self):
         pass
@@ -102,15 +107,25 @@ def forward(monkeypatch):
         cached_destinations=(DESTINATION_C, DESTINATION_D),
         dialogs=(),
     ):
+        session = StringSession()
+        session.set_dc(2, "192.0.2.1", 443)
+        session.auth_key = AuthKey(bytes(range(256)))
+        serialized = session.save()
         credentials = TelegramClientCredentials.model_construct(
-            session="test-session", api_hash="test-hash"
+            string_session=serialized, api_hash="test-hash"
         )
-        offline_client = OfflineTelegramClient(
-            updates, unavailable, cached_destinations, dialogs
-        )
-        monkeypatch.setattr(
-            client, "TelegramClient", lambda *args, **kwargs: offline_client
-        )
+        offline_client = None
+
+        def make_client(session, *args, **kwargs):
+            nonlocal offline_client
+            assert isinstance(session, StringSession)
+            assert session.save() == serialized
+            offline_client = OfflineTelegramClient(
+                session, updates, unavailable, cached_destinations, dialogs
+            )
+            return offline_client
+
+        monkeypatch.setattr(client, "TelegramClient", make_client)
 
         await client.forward_channel_posts(settings, credentials)
 
