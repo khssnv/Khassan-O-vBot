@@ -117,7 +117,6 @@ class TelegramClientCredentials(BaseSettings):
         hide_input_in_errors=True,
     )
 
-    # TODO: Provide a way to generate an authorized Telethon StringSession for .env.
     string_session: Annotated[str, Field(min_length=1, repr=False)]
     api_hash: str
 
