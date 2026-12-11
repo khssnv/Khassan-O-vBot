@@ -1,0 +1,10 @@
+{
+  "[python]": {
+    "editor.defaultFormatter": "ms-python.black-formatter",
+    "editor.codeActionsOnSave": {
+      "source.organizeImports": "explicit"
+    }
+  },
+  "black-formatter.path": ["${workspaceFolder}/.venv/bin/black"],
+  "isort.path": ["${workspaceFolder}/.venv/bin/isort"]
+}
