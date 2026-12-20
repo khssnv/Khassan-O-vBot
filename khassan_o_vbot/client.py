@@ -72,6 +72,15 @@ async def forward_channel_posts(
     # https://github.com/LonamiWebs/Telethon/issues/4075
     @client.on(events.NewMessage(chats=sources, incoming=True))
     async def forward_message(event):
+        """Forward a new message to its destinations.
+
+        Telethon guarantees that it skips updates it already handled as long
+        as its pts/seq state is kept. No extra duplicate check is needed for
+        these updates.
+
+        https://core.telegram.org/api/updates#update-handling
+        https://github.com/LonamiWebs/Telethon/blob/dab6bc4d4fc0c7815f6f19c6f643d9f75d2d930c/telethon/_updates/messagebox.py#L550
+        """
         message = event.message
         source = event.chat_id
         for destination, topic in destinations_by_source.get(source, ()):
