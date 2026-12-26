@@ -5,6 +5,15 @@
       "source.organizeImports": "explicit"
     }
   },
+  "[markdown]": {
+    "editor.defaultFormatter": "jkillian.custom-local-formatters"
+  },
+  "customLocalFormatters.formatters": [
+    {
+      "command": ".venv/bin/mdformat -",
+      "languages": ["markdown"]
+    }
+  ],
   "black-formatter.path": ["${workspaceFolder}/.venv/bin/black"],
   "isort.path": ["${workspaceFolder}/.venv/bin/isort"]
 }

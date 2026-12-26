@@ -32,7 +32,9 @@ attrs==26.1.0
     #   -c requirements.txt
     #   aiohttp
 black==26.12.0
-    # via -r requirements-dev.in
+    # via
+    #   -r requirements-dev.in
+    #   mdformat-black
 build==1.6.1
     # via pip-tools
 certifi==2026.11.20
@@ -89,6 +91,24 @@ matplotlib-inline==0.2.2
     # via ipython
 mccabe==0.7.0
     # via flake8
+markdown-it-py==4.4.0
+    # via
+    #   mdformat
+    #   mdformat-gfm
+    #   mdit-py-plugins
+mdformat==1.0.0
+    # via
+    #   -r requirements-dev.in
+    #   mdformat-black
+    #   mdformat-gfm
+mdformat-black==0.1.1
+    # via -r requirements-dev.in
+mdformat-gfm==1.0.0
+    # via -r requirements-dev.in
+mdit-py-plugins==0.8.0
+    # via mdformat-gfm
+mdurl==0.1.2
+    # via markdown-it-py
 multidict==7.2.1
     # via
     #   -c requirements.txt
@@ -192,7 +212,9 @@ typing-inspection==0.4.5
 virtualenv==21.16.0
     # via pre-commit
 wcwidth==0.9.6
-    # via prompt-toolkit
+    # via
+    #   mdformat-gfm
+    #   prompt-toolkit
 wheel==0.48.0
     # via pip-tools
 yarl==1.25.1

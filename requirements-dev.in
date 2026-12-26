@@ -5,6 +5,9 @@ black
 flake8
 ipython
 isort
+mdformat
+mdformat-black
+mdformat-gfm
 pip-tools
 pre-commit
 pytest
