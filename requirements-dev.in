@@ -1,6 +1,7 @@
 -c requirements.txt
 
 aiogram[test]
+alembic
 black
 flake8
 ipython
